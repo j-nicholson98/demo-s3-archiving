@@ -230,6 +230,26 @@ Resources:
       LogGroupName: !Sub /aws/lambda/${RustJeremieRodonFunction}
       RetentionInDays: 90
 
+  # Python / josh  (free-threaded CPython 3.14 no-GIL, provided.al2023 custom runtime;
+  # the bundled interpreter is built into the contender dir by build.sh at CodeBuild time)
+  PythonJoshFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${ProjectName}-python-josh
+      CodeUri: ../contenders/python/josh
+      Runtime: provided.al2023
+      Handler: index.handler          # consumed by our bootstrap via awslambdaric
+      MemorySize: 512
+      Timeout: 600
+      Architectures:
+        - arm64
+      Role: !GetAtt LambdaContenderRole.Arn
+  PythonJoshFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${PythonJoshFunction}
+      RetentionInDays: 90
+
   # ------------------------------ END CONTENDERS --------------------------------
 
 # Outputs — the list of contender ARNs is consumed by the benching Step Function
@@ -250,4 +270,5 @@ Outputs:
           - !GetAtt CSebstoFunction.Arn
           - !GetAtt SwiftSebstoSotoFunction.Arn
           - !GetAtt RustJeremieRodonFunction.Arn
+          - !GetAtt PythonJoshFunction.Arn
           # ----- END CONTENDER ARN LIST -----

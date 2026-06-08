@@ -552,6 +552,18 @@ phases:
             fi
           done
         fi
+
+      # --- no-GIL python contender bundle(s) ---
+      # Contenders that ship a build.sh (free-threaded CPython 3.14, provided.al2023)
+      # build a relocatable interpreter directly on the AL2023 aarch64 host — no
+      # privilegedMode/Docker/ECR needed, exactly as the Swift step builds natively.
+      - |
+        for LAMBDA_DIR in $PYTHON_CONTENDER_LAMBDA_PATH/*/; do
+          if [ -f "$LAMBDA_DIR/build.sh" ]; then
+            echo "building no-GIL bundle for $LAMBDA_DIR"
+            bash "$LAMBDA_DIR/build.sh"
+          fi
+        done
     finally:
       - |
         echo Changing all file times to 2010-01-01 00:00:00 \(arbitrary\) to avoid inducing changes in ZIP packages
